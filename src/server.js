@@ -3,6 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const pool = require('./config/db');
 const employeeRoutes = require('./routes/employeeRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -24,6 +25,7 @@ app.use(cors({
 }));
 
 app.use('/api/employees', employeeRoutes);
+app.use('/api/contact', contactRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
