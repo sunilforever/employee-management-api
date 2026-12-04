@@ -86,3 +86,43 @@ curl -X DELETE http://localhost:3000/api/employees/1
 - List endpoint supports `page`, `limit` (max 100), `search` and `department`.
 - Do not commit `.env`; it contains credentials.
 - For production, configure TLS for remote PostgreSQL as required, restrict network access, add authentication/authorization, and use a migration tool rather than manually applying schema changes.
+
+## Contact Us API
+
+Apply the updated schema to your target database (this is safe for existing employee rows):
+
+```bash
+psql -h YOUR_RDS_ENDPOINT -U YOUR_DB_USER -d YOUR_DB_NAME -f db/schema.sql
+```
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/contact` | Submit a contact enquiry (public) |
+| GET | `/api/contact` | List enquiries with pagination/search/status filter |
+| GET | `/api/contact/:id` | Get one enquiry |
+| PATCH | `/api/contact/:id/status` | Update status |
+| DELETE | `/api/contact/:id` | Delete an enquiry |
+
+Create a contact enquiry:
+
+```bash
+curl -X POST http://localhost:3000/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John Smith","email":"john@example.com","phone":"+1 555 123 4567","subject":"Product enquiry","message":"I would like to know more about your services."}'
+```
+
+List enquiries:
+
+```bash
+curl "http://localhost:3000/api/contact?page=1&limit=10&status=new&search=john"
+```
+
+Update status:
+
+```bash
+curl -X PATCH http://localhost:3000/api/contact/1/status \
+  -H "Content-Type: application/json" \
+  -d '{"status":"read"}'
+```
+
+**Production security:** Only `POST /api/contact` is intended to be public. Add your admin authentication/authorization middleware to the GET, PATCH, and DELETE routes before exposing them. This project archive does not currently contain an authentication middleware. Consider rate limiting and CAPTCHA/spam protection on the public submission endpoint.
